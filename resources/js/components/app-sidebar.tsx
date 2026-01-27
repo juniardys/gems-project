@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid } from 'lucide-react';
+import { BookOpen, Folder, LayoutGrid, Hammer, Briefcase, FileText, Activity } from 'lucide-react';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -13,14 +13,38 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import projects from '@/routes/projects';
+import workPackages from '@/routes/work-packages';
+import boqs from '@/routes/boqs';
+import progressEntries from '@/routes/progress-entries';
 import type { NavItem } from '@/types';
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
     {
         title: 'Dashboard',
-        href: dashboard(),
+        href: dashboard.url(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Projects',
+        href: projects.index.url(),
+        icon: Hammer,
+    },
+    {
+        title: 'Work Packages',
+        href: workPackages.index.url(),
+        icon: Briefcase,
+    },
+    {
+        title: 'BoQs',
+        href: boqs.index.url(),
+        icon: FileText,
+    },
+    {
+        title: 'Progress Entries',
+        href: progressEntries.index.url(),
+        icon: Activity,
     },
 ];
 
