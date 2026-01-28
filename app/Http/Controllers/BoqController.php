@@ -2,43 +2,59 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\StoreBoqRequest;
+use App\Http\Requests\UpdateBoqRequest;
+use App\Models\Boq;
+use App\Models\WorkPackage;
 use Inertia\Inertia;
 
 class BoqController extends Controller
 {
     public function index()
     {
+        $boqs = Boq::with('workPackage')->get();
+
         return Inertia::render('boqs/index', [
-            'boqs' => [
-                [
-                    'id' => 1, 
-                    'work_package_code' => 'WP-001', 
-                    'code' => 'BOQ-001', 
-                    'description' => 'Excavation of soil including disposal', 
-                    'uom' => 'm3', 
-                    'budget_qty' => 500, 
-                    'unit_rate' => 150000
-                ],
-                [
-                    'id' => 2, 
-                    'work_package_code' => 'WP-001', 
-                    'code' => 'BOQ-002', 
-                    'description' => 'Backfilling with selected material', 
-                    'uom' => 'm3', 
-                    'budget_qty' => 200, 
-                    'unit_rate' => 120000
-                ],
-                [
-                    'id' => 3, 
-                    'work_package_code' => 'WP-002', 
-                    'code' => 'BOQ-003', 
-                    'description' => 'Concrete Grade 30 for Foundation', 
-                    'uom' => 'm3', 
-                    'budget_qty' => 150, 
-                    'unit_rate' => 1200000
-                ],
-            ]
+            'boqs' => $boqs,
         ]);
+    }
+
+    public function store(StoreBoqRequest $request)
+    {
+        $workPackage = WorkPackage::where('wp_code', $request->wp_code)->first();
+
+        Boq::create([
+            'work_package_id' => $workPackage->id,
+            'boq_code' => $request->boq_code,
+            'description' => $request->description,
+            'uom' => $request->uom,
+            'budget_qty' => $request->budget_qty,
+            'unit_rate' => $request->unit_rate,
+        ]);
+
+        return back()->with('toast_success', 'BoQ berhasil dibuat!');
+    }
+
+    public function update(UpdateBoqRequest $request, Boq $boq)
+    {
+        $workPackage = WorkPackage::where('wp_code', $request->wp_code)->first();
+
+        $boq->update([
+            'work_package_id' => $workPackage->id,
+            'boq_code' => $request->boq_code,
+            'description' => $request->description,
+            'uom' => $request->uom,
+            'budget_qty' => $request->budget_qty,
+            'unit_rate' => $request->unit_rate,
+        ]);
+
+        return back()->with('toast_success', 'BoQ berhasil diperbarui!');
+
+    }
+
+    public function destroy(Boq $boq)
+    {
+        $boq->delete();
+        return back()->with('toast_success', 'BoQ berhasil dihapus!');
     }
 }

@@ -42,6 +42,10 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'flash' => [
+                'toastSuccess' => $request->session()->get('toast_success'),
+                'toastError' => $request->session()->get('toast_error'),
+            ],
         ];
     }
 }

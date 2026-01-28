@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Form, Head, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,7 +19,6 @@ import {
 } from '@/components/ui/dialog';
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -31,40 +30,55 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Plus, Pencil, Trash } from 'lucide-react';
 import { dashboard } from '@/routes';
-import progressEntries from '@/routes/progress-entries';
-import { useState } from 'react';
+import progressEntriesRoutes from '@/routes/progress-entries';
+import { useRef, useState } from 'react';
+import { ProgressEntry } from '@/types/progress-entry';
+import ProgressEntryController from '@/actions/App/Http/Controllers/ProgressEntryController';
+import InputError from '@/components/input-error';
 
-interface ProgressEntry {
-  id: number;
-  boq_code: string;
-  date: string;
-  actual_qty: number;
-}
-
-export default function ProgressEntriesIndex({ entries }: { entries: ProgressEntry[] }) {
-  const [selectedEntry, setSelectedEntry] = useState<ProgressEntry | null>(null);
+export default function ProgressEntriesIndex({ progressEntries }: { progressEntries: ProgressEntry[] }) {
+  const [selectedProgressEntry, setselectedProgressEntry] = useState<ProgressEntry | null>(null);
   const [entryToDelete, setEntryToDelete] = useState<ProgressEntry | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isAlertOpen, setIsAlertOpen] = useState(false);
+  const [isProcessingDelete, setIsProcessingDelete] = useState(false);
+
+  const boqCodeInput = useRef<HTMLInputElement>(null);
+  const progressDateInput = useRef<HTMLInputElement>(null);
+  const actualQtyInput = useRef<HTMLInputElement>(null);
 
   const breadcrumbs = [
     { title: 'Dashboard', href: dashboard.url() },
-    { title: 'Progress Entries', href: progressEntries.index.url() },
+    { title: 'Progress Entries', href: progressEntriesRoutes.index.url() },
   ];
 
   const handleCreate = () => {
-    setSelectedEntry(null);
+    setselectedProgressEntry(null);
     setIsDialogOpen(true);
   };
 
-  const handleEdit = (entry: ProgressEntry) => {
-    setSelectedEntry(entry);
+  const handleEdit = (progressEntry: ProgressEntry) => {
+    setselectedProgressEntry(progressEntry);
     setIsDialogOpen(true);
   };
 
-  const handleDelete = (entry: ProgressEntry) => {
-    setEntryToDelete(entry);
+  const handleDelete = (progressEntry: ProgressEntry) => {
+    setEntryToDelete(progressEntry);
     setIsAlertOpen(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    if (entryToDelete?.id) {
+      setIsProcessingDelete(true);
+      router.delete(progressEntriesRoutes.destroy.url(entryToDelete.id), {
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: () => {
+          setIsAlertOpen(false);
+          setIsProcessingDelete(false);
+        },
+      });
+    }
   };
 
   return (
@@ -79,45 +93,98 @@ export default function ProgressEntriesIndex({ entries }: { entries: ProgressEnt
 
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogContent className="sm:max-w-lg">
-              <DialogHeader>
-                <DialogTitle>{selectedEntry ? 'Edit Progress' : 'Add Progress'}</DialogTitle>
-                <DialogDescription>
-                  {selectedEntry ? 'Edit the progress entry details below.' : 'Record actual progress for a BoQ item.'}
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4" key={selectedEntry ? selectedEntry.id : 'new'}>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="boq_code" className="text-right">BoQ Code</Label>
-                  <Input
-                    id="boq_code"
-                    defaultValue={selectedEntry?.boq_code}
-                    placeholder="BOQ-XXX"
-                    className="col-span-3"
-                  />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="date" className="text-right">Date</Label>
-                  <Input
-                    id="date"
-                    type="date"
-                    defaultValue={selectedEntry?.date}
-                    className="col-span-3"
-                  />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="actual_qty" className="text-right">Actual Qty</Label>
-                  <Input
-                    id="actual_qty"
-                    type="number"
-                    defaultValue={selectedEntry?.actual_qty}
-                    placeholder="0.00"
-                    className="col-span-3"
-                  />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button type="submit" onClick={() => setIsDialogOpen(false)}>Save changes</Button>
-              </DialogFooter>
+              <Form
+                {...(selectedProgressEntry ? ProgressEntryController.update.form(selectedProgressEntry.id) : ProgressEntryController.store.form())}
+                options={{
+                  preserveScroll: true,
+                }}
+                resetOnSuccess
+                onSuccess={() => {
+                  setIsDialogOpen(false);
+                }}
+                onError={(errors) => {
+                  if (errors.boq_code) {
+                    boqCodeInput.current?.focus();
+                  }
+
+                  if (errors.progress_date) {
+                    progressDateInput.current?.focus();
+                  }
+
+                  if (errors.actual_qty) {
+                    actualQtyInput.current?.focus();
+                  }
+                }}
+                className="space-y-6"
+              >
+                {({ errors, processing }) => (
+                  <>
+                    <DialogHeader>
+                      <DialogTitle>{selectedProgressEntry ? 'Edit Progress' : 'Add Progress'}</DialogTitle>
+                      <DialogDescription>
+                        {selectedProgressEntry ? 'Edit the progress entry details below.' : 'Record actual progress for a BoQ item.'}
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4" key={selectedProgressEntry ? selectedProgressEntry.id : 'new'}>
+                      <div className="grid grid-cols-4 items-center gap-x-4">
+                        <Label htmlFor="boq_code" className="text-right">BoQ Code</Label>
+                        <div className="flex flex-col col-span-3">
+                          <Input
+                            id="boq_code"
+                            name="boq_code"
+                            defaultValue={selectedProgressEntry?.boq?.boq_code}
+                            placeholder="BOQ-XXX"
+                            className="w-full"
+                            ref={boqCodeInput}
+                          />
+                          <InputError
+                            message={errors.boq_code}
+                            className="w-full"
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="progress_date" className="text-right">Date</Label>
+                        <div className="flex flex-col col-span-3">
+                          <Input
+                            id="progress_date"
+                            name="progress_date"
+                            type="date"
+                            defaultValue={selectedProgressEntry?.progress_date}
+                            className="w-full"
+                            ref={progressDateInput}
+                          />
+                          <InputError
+                            message={errors.progress_date}
+                            className="w-full"
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="actual_qty" className="text-right">Actual Qty</Label>
+                        <div className="flex flex-col col-span-3">
+                          <Input
+                            id="actual_qty"
+                            name="actual_qty"
+                            type="number"
+                            defaultValue={selectedProgressEntry?.actual_qty}
+                            placeholder="0.00"
+                            className="w-full"
+                            ref={actualQtyInput}
+                          />
+                          <InputError
+                            message={errors.actual_qty}
+                            className="w-full"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button type="submit" onClick={() => setIsDialogOpen(false)}>Save changes</Button>
+                    </DialogFooter>
+                  </>
+                )}
+              </Form>
             </DialogContent>
           </Dialog>
 
@@ -127,13 +194,18 @@ export default function ProgressEntriesIndex({ entries }: { entries: ProgressEnt
                 <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                 <AlertDialogDescription>
                   This action cannot be undone. This will permanently delete the progress entry for
-                  <span className="font-bold"> {entryToDelete?.boq_code} </span>
+                  <span className="font-bold"> {entryToDelete?.boq?.boq_code} </span>
                   and remove your data from our servers.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={() => setIsAlertOpen(false)}>Continue</AlertDialogAction>
+                <Button
+                  disabled={isProcessingDelete}
+                  onClick={() => handleDeleteConfirm()}
+                >
+                  {isProcessingDelete ? 'Deleting...' : 'Delete'}
+                </Button>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
@@ -151,18 +223,18 @@ export default function ProgressEntriesIndex({ entries }: { entries: ProgressEnt
               </TableRow>
             </TableHeader>
             <TableBody>
-              {entries.map((entry) => (
-                <TableRow key={entry.id}>
-                  <TableCell>{entry.id}</TableCell>
-                  <TableCell className="font-medium">{entry.boq_code}</TableCell>
-                  <TableCell>{entry.date}</TableCell>
-                  <TableCell className="text-right">{entry.actual_qty.toLocaleString()}</TableCell>
+              {progressEntries.map((progressEntry, index) => (
+                <TableRow key={index}>
+                  <TableCell>{index + 1}</TableCell>
+                  <TableCell className="font-medium">{progressEntry.boq?.boq_code}</TableCell>
+                  <TableCell>{progressEntry.progress_date}</TableCell>
+                  <TableCell className="text-right">{progressEntry.actual_qty.toLocaleString()}</TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(entry)}>
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(progressEntry)}>
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(entry)}>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(progressEntry)}>
                         <Trash className="h-4 w-4" />
                       </Button>
                     </div>

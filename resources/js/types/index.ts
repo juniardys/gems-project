@@ -8,5 +8,9 @@ export type SharedData = {
     name: string;
     auth: Auth;
     sidebarOpen: boolean;
+    flash: {
+        toastSuccess?: string;
+        toastError?: string;
+    };
     [key: string]: unknown;
 };

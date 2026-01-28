@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('work_packages', function (Blueprint $table) {
             $table->id();
             $table->foreignId('project_id')->index()->constrained('projects')->cascadeOnDelete();
-            $table->string('wp_code');
+            $table->string('wp_code')->unique()->index();
             $table->string('wp_name');
             $table->string('discipline_code');
             $table->timestamps();

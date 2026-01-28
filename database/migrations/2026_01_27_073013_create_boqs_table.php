@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('boqs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('work_package_id')->index()->constrained('work_packages')->cascadeOnDelete();
-            $table->string('boq_code');
+            $table->string('boq_code')->unique()->index();
             $table->text('description')->nullable();
             $table->string('uom');
             $table->decimal('budget_qty', 10, 2);
