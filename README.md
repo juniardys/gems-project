@@ -29,7 +29,7 @@ php artisan migrate
 php artisan db:seed
 ```
 
-### Generate wayfinder
+### Generate Wayfinder
 ```bash
 php artisan wayfinder:generate --with-form
 ```
