@@ -9,3 +9,8 @@ export function cn(...inputs: ClassValue[]) {
 export function toUrl(url: NonNullable<InertiaLinkProps['href']>): string {
     return typeof url === 'string' ? url : url.url;
 }
+
+export function toPercentage(num?: number): string {
+    if (!num && num !== 0) return '';
+    return Math.round(num * 10000) / 100 + '%';
+}

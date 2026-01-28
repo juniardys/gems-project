@@ -36,6 +36,7 @@ import { useRef, useState } from 'react';
 import { Boq } from '@/types/boq';
 import BoqController from '@/actions/App/Http/Controllers/BoqController';
 import InputError from '@/components/input-error';
+import { toPercentage } from '@/lib/utils';
 
 export default function BoqsIndex({ boqs }: { boqs: Boq[] }) {
   const [selectedBoq, setSelectedBoq] = useState<Boq | null>(null);
@@ -288,7 +289,10 @@ export default function BoqsIndex({ boqs }: { boqs: Boq[] }) {
                 <TableHead className="w-[300px]">Description</TableHead>
                 <TableHead>UoM</TableHead>
                 <TableHead className="text-right">Budget Qty</TableHead>
+                <TableHead className="text-right">Actual Qty</TableHead>
                 <TableHead className="text-right">Unit Rate</TableHead>
+                <TableHead className="text-right">Progress {'(%)'}</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -301,7 +305,10 @@ export default function BoqsIndex({ boqs }: { boqs: Boq[] }) {
                   <TableCell>{boq.description}</TableCell>
                   <TableCell>{boq.uom}</TableCell>
                   <TableCell className="text-right">{boq.budget_qty.toLocaleString()}</TableCell>
+                  <TableCell className="text-right">{boq.actual_qty?.toLocaleString()}</TableCell>
                   <TableCell className="text-right">{boq.unit_rate.toLocaleString()}</TableCell>
+                  <TableCell className="text-right">{toPercentage(boq.progress)}</TableCell>
+                  <TableCell className="text-right">{boq.amount?.toLocaleString()}</TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
                       <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(boq)}>

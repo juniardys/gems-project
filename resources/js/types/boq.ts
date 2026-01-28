@@ -7,7 +7,10 @@ export type Boq = {
   description: string;
   uom: string;
   budget_qty: number;
+  actual_qty?: number;
   unit_rate: number;
-  work_package: WorkPackage;
+  progress?: number;
+  amount?: number;
+  work_package?: WorkPackage;
   [key: string]: unknown;
 }

@@ -36,6 +36,7 @@ import { useRef, useState } from 'react';
 import { Project } from '@/types/project';
 import ProjectController from '@/actions/App/Http/Controllers/ProjectController';
 import InputError from '@/components/input-error';
+import { toPercentage } from '@/lib/utils';
 
 export default function ProjectsIndex({ projects }: { projects: Project[] }) {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -201,6 +202,8 @@ export default function ProjectsIndex({ projects }: { projects: Project[] }) {
                 <TableHead>No</TableHead>
                 <TableHead>Code</TableHead>
                 <TableHead>Name</TableHead>
+                <TableHead>Total Contract Value</TableHead>
+                <TableHead>Overall Progress {'(%)'}</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -211,6 +214,8 @@ export default function ProjectsIndex({ projects }: { projects: Project[] }) {
                     <TableCell>{index + 1}</TableCell>
                     <TableCell className="font-medium">{project.project_code}</TableCell>
                     <TableCell>{project.project_name}</TableCell>
+                    <TableCell>{project.total_contract_value}</TableCell>
+                    <TableCell>{toPercentage(project.overall_progress)}</TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(project)}>

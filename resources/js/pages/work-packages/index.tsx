@@ -36,6 +36,7 @@ import { useRef, useState } from 'react';
 import { WorkPackage } from '@/types/work-package';
 import WorkPackageController from '@/actions/App/Http/Controllers/WorkPackageController';
 import InputError from '@/components/input-error';
+import { toPercentage } from '@/lib/utils';
 
 export default function WorkPackagesIndex({ workPackages }: { workPackages: WorkPackage[] }) {
   const [selectedWP, setSelectedWP] = useState<WorkPackage | null>(null);
@@ -239,6 +240,8 @@ export default function WorkPackagesIndex({ workPackages }: { workPackages: Work
                 <TableHead>WP Code</TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Discipline Code</TableHead>
+                <TableHead>Total BoQ Amount</TableHead>
+                <TableHead>Progress {'(%)'}</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -250,6 +253,8 @@ export default function WorkPackagesIndex({ workPackages }: { workPackages: Work
                   <TableCell className="font-medium">{wp.wp_code}</TableCell>
                   <TableCell>{wp.wp_name}</TableCell>
                   <TableCell>{wp.discipline_code}</TableCell>
+                  <TableCell>{wp?.total_boq_amount}</TableCell>
+                  <TableCell>{toPercentage(wp?.progress)}</TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
                       <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(wp)}>

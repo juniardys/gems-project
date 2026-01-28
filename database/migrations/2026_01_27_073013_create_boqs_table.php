@@ -17,8 +17,8 @@ return new class extends Migration
             $table->string('boq_code')->unique()->index();
             $table->text('description')->nullable();
             $table->string('uom');
-            $table->decimal('budget_qty', 10, 2);
-            $table->decimal('unit_rate', 10, 2);
+            $table->double('budget_qty');
+            $table->double('unit_rate');
             $table->timestamps();
         });
     }

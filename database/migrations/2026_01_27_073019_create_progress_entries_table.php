@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('boq_id')->index()->constrained('boqs')->cascadeOnDelete();
             $table->date('progress_date');
-            $table->decimal('actual_qty', 10, 2);
+            $table->double('actual_qty');
             $table->timestamps();
         });
     }

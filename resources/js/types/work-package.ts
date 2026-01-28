@@ -8,6 +8,8 @@ export type WorkPackage = {
   discipline_code: string;
   created_at: string;
   updated_at: string;
+  total_boq_amount?: number;
+  progress?: number;
   project?: Project;
   [key: string]: unknown;
 }
