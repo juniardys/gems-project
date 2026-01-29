@@ -1,40 +1,66 @@
-# GEMS Project by Juniardy Setiowidayoga
-This project was implemented to do calculation using **BOQ Cost Weighted Progress** method.
+# GEMS Project oleh Juniardy Setiowidayoga
+Proyek ini diimplementasikan untuk melakukan perhitungan menggunakan metode **BOQ Cost Weighted Progress**.
 
-## Local Development
+## Requirements
+- PHP 8.2
+- Composer
+- Node.js v22+
+- MySQL v8+
 
-### Clone Project
+## Lokal Development
+
+### 1. Pastikan sudah install semua requirements
+- PHP: https://www.php.net/downloads.php
+- Composer: https://getcomposer.org/download/
+- Node.js: https://nodejs.org/en/download/
+- MySQL: https://dev.mysql.com/downloads/mysql/
+
+### 2. Clone Project
 ```bash
 git clone <repository-url>
 ```
 
-### Setup Env
+### 3. Setup Environment Variable
 ```bash
 cp .env.example .env
 ```
+Lengkapi environment variable berikut untuk database MySQL
+```bash
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=gems
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-### Install Dependencies
+### 4. Install Project Dependencies
 ```bash
 composer install
 npm install
 ```
 
-### Database Migration
+### 5. Generate Laravel Application Key
+```bash
+php artisan key:generate
+```
+
+### 6. Database Migration
 ```bash
 php artisan migrate
 ```
 
-### Seed Database
+### 7. Seed Database
 ```bash
 php artisan db:seed
 ```
 
-### Generate Wayfinder
+### 8. Generate Wayfinder
 ```bash
 php artisan wayfinder:generate --with-form
 ```
 
-### Run Project
+### 9. Run Project
 ```bash
 composer run dev
 ```
