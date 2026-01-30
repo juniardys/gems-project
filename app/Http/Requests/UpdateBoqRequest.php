@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\MinBoqBudgetQty;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -33,7 +34,11 @@ class UpdateBoqRequest extends FormRequest
             ],
             'description' => 'required',
             'uom' => 'required',
-            'budget_qty' => 'required|numeric',
+            'budget_qty' => [
+                'required',
+                'numeric',
+                new MinBoqBudgetQty($this->boq),
+            ],
             'unit_rate' => 'required|numeric',
         ];
     }

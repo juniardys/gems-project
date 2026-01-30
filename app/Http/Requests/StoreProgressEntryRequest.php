@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\MaxProgressEntryActualQty;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,7 +29,11 @@ class StoreProgressEntryRequest extends FormRequest
                 Rule::exists('boqs', 'boq_code'),
             ],
             'progress_date' => 'required|date',
-            'actual_qty' => 'required|numeric',
+            'actual_qty' => [
+                'required',
+                'numeric',
+                new MaxProgressEntryActualQty($this->boq_code),
+            ],
         ];
     }
 }

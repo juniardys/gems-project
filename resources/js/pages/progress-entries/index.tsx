@@ -180,7 +180,12 @@ export default function ProgressEntriesIndex({ progressEntries }: { progressEntr
                       </div>
                     </div>
                     <DialogFooter>
-                      <Button type="submit" onClick={() => setIsDialogOpen(false)}>Save changes</Button>
+                      <Button
+                        type="submit"
+                        disabled={processing}
+                      >
+                        {processing ? 'Saving...' : 'Save changes'}
+                      </Button>
                     </DialogFooter>
                   </>
                 )}
